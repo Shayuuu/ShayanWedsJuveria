@@ -117,7 +117,8 @@ const weddingConfig = {
         if (Number.isFinite(count) && count >= 1) {
           guest = { name: to, mode: "limited", count: Math.min(50, Math.floor(count)) };
         } else {
-          guest = { name: to, mode: "family", count: null };
+          // Name-only invites (bride side): just "you are invited"
+          guest = { name: to, mode: "simple", count: null };
         }
       }
     }
@@ -169,21 +170,25 @@ const weddingConfig = {
     if (doorGuestNote) {
       doorGuestNote.hidden = false;
       doorGuestNote.textContent =
-        inviteGuest.mode === "family"
-          ? "You & your family are invited"
-          : inviteGuest.count === 1
-            ? "Invitation for 1 guest"
-            : `Invitation for ${inviteGuest.count} guests`;
+        inviteGuest.mode === "simple"
+          ? "You are invited"
+          : inviteGuest.mode === "family"
+            ? "You & your family are invited"
+            : inviteGuest.count === 1
+              ? "Invitation for 1 guest"
+              : `Invitation for ${inviteGuest.count} guests`;
     }
 
     const welcome = $("#welcomeText");
     if (welcome) {
       const who =
-        inviteGuest.mode === "family"
-          ? `${inviteGuest.name} and family`
-          : inviteGuest.count === 1
-            ? inviteGuest.name
-            : `${inviteGuest.name} and guests`;
+        inviteGuest.mode === "simple"
+          ? inviteGuest.name
+          : inviteGuest.mode === "family"
+            ? `${inviteGuest.name} and family`
+            : inviteGuest.count === 1
+              ? inviteGuest.name
+              : `${inviteGuest.name} and guests`;
       welcome.textContent =
         `Dear ${who}, we are honored to welcome you to the Walima of ` +
         `${coupleLabel}. ` +

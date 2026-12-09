@@ -26,15 +26,15 @@
   const inviteMessage = document.getElementById("inviteMessage");
   const whatsappShare = document.getElementById("whatsappShare");
   const previewLink = document.getElementById("previewLink");
-  const linkHeading = document.getElementById("linkHeading");
-  const previewLabel = document.getElementById("previewLabel");
 
   function getMode() {
+    if (isBrideSide) return "simple";
     const checked = form.querySelector('input[name="guestMode"]:checked');
     return checked ? checked.value : "family";
   }
 
   function syncCountVisibility() {
+    if (!countField || !guestCount) return;
     const limited = getMode() === "limited";
     countField.hidden = !limited;
     guestCount.required = limited;
@@ -46,12 +46,6 @@
   });
   syncCountVisibility();
 
-  // Bride side uses a basic PDF card, not the web invitation
-  if (isBrideSide) {
-    if (linkHeading) linkHeading.textContent = "PDF invite link";
-    if (previewLabel) previewLabel.textContent = "Open PDF invite";
-  }
-
   function cleanName(raw) {
     return String(raw || "")
       .trim()
@@ -62,25 +56,22 @@
   function buildInviteUrl(name, mode, count) {
     const params = new URLSearchParams();
     params.set("to", name);
+
+    if (isBrideSide) {
+      params.set("side", "bride");
+      return `${INVITE_BASE}/?${params.toString()}`;
+    }
+
     if (mode === "family") {
       params.set("guests", "family");
     } else {
       params.set("guests", String(count));
     }
-
-    if (isBrideSide) {
-      // Personalized printable / PDF card for girl side
-      return `${INVITE_BASE}/pdf-invite.html?${params.toString()}`;
-    }
-
-    params.set("side", "groom");
-    // Keep groom links on the interactive web invite
-    // (omit side or use default Shayan-first card)
-    params.delete("side");
     return `${INVITE_BASE}/?${params.toString()}`;
   }
 
   function guestPhrase(mode, count) {
+    if (mode === "simple") return "you";
     if (mode === "family") return "you and your family";
     const n = Number(count);
     if (n === 1) return "you";
@@ -88,6 +79,7 @@
   }
 
   function guestLine(mode, count) {
+    if (mode === "simple") return "You are invited.";
     if (mode === "family") {
       return "This invitation is for you and your entire family.";
     }
@@ -98,9 +90,6 @@
 
   function buildMessage(name, mode, count, url) {
     const who = guestPhrase(mode, count);
-    const openLine = isBrideSide
-      ? "Open your invitation (save / print as PDF):"
-      : "Tap to open your personal invitation:";
 
     return [
       "Assalamu Alaikum 🤍",
@@ -116,7 +105,7 @@
       "📅 Friday, 25th December 2026 · 7:30 PM",
       "📍 Najam Baug, Dongri, Mumbai",
       "",
-      openLine,
+      "Tap to open your personal invitation:",
       url,
       "",
       "With love,",
@@ -129,7 +118,7 @@
 
     const name = cleanName(guestName.value);
     const mode = getMode();
-    const count = Number(guestCount.value);
+    const count = guestCount ? Number(guestCount.value) : 0;
 
     if (!name) {
       guestName.focus();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Create PDF Invite (Bride Side) | Juveria &amp; Shayan</title>
+  <title>Create Invite Link (Bride Side) | Juveria &amp; Shayan</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#121820" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
@@ -17,8 +17,8 @@
   <main class="create">
     <header class="create-header">
       <p class="create-eyebrow">Juveria &amp; Shayan</p>
-      <h1 class="create-title">Create PDF Invite</h1>
-      <p class="create-lead">Bride&rsquo;s side generator for a simple PDF card. Enter the guest name and count &mdash; then send the WhatsApp message with the PDF invite link. Signs as Sameera Mohd Zubair Shaikh.</p>
+      <h1 class="create-title">Create Invite Link</h1>
+      <p class="create-lead">Bride&rsquo;s side generator. Enter the guest&rsquo;s name to create a web invite link and WhatsApp message. Signs as Sameera Mohd Zubair Shaikh, with Juveria first on the card.</p>
     </header>
 
     <form class="create-form" id="inviteForm" autocomplete="on">
@@ -35,49 +35,15 @@
         />
       </label>
 
-      <fieldset class="guest-type">
-        <legend class="field-label">How many people?</legend>
-
-        <label class="option">
-          <input type="radio" name="guestMode" value="family" checked />
-          <span class="option-card">
-            <strong>Entire family</strong>
-            <em>Invite them with their whole family</em>
-          </span>
-        </label>
-
-        <label class="option">
-          <input type="radio" name="guestMode" value="limited" />
-          <span class="option-card">
-            <strong>Limited guests</strong>
-            <em>Set an exact number of people</em>
-          </span>
-        </label>
-      </fieldset>
-
-      <label class="field field--count" id="countField" hidden>
-        <span class="field-label">Number of people</span>
-        <input
-          type="number"
-          id="guestCount"
-          name="guestCount"
-          min="1"
-          max="50"
-          step="1"
-          placeholder="e.g. 4"
-          inputmode="numeric"
-        />
-      </label>
-
-      <button class="btn-generate" type="submit">Generate PDF invite</button>
+      <button class="btn-generate" type="submit">Generate invite</button>
     </form>
 
     <section class="create-result" id="result" hidden>
-      <p class="result-eyebrow">Your personalized PDF invite</p>
+      <p class="result-eyebrow">Your personalized invite</p>
 
       <div class="result-block">
         <div class="result-head">
-          <h2 id="linkHeading">PDF invite link</h2>
+          <h2 id="linkHeading">Invite link</h2>
           <button type="button" class="btn-copy" id="copyLink" data-target="inviteLink">Copy</button>
         </div>
         <input class="result-input" id="inviteLink" type="text" readonly />
@@ -96,7 +62,7 @@
           Open in WhatsApp
         </a>
         <a class="btn-preview" id="previewLink" href="#" target="_blank" rel="noopener">
-          <span id="previewLabel">Open PDF invite</span>
+          <span id="previewLabel">Preview invite</span>
         </a>
       </div>
     </section>
