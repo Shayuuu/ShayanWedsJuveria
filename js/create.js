@@ -19,32 +19,11 @@
 
   const form = document.getElementById("inviteForm");
   const guestName = document.getElementById("guestName");
-  const guestCount = document.getElementById("guestCount");
-  const countField = document.getElementById("countField");
   const result = document.getElementById("result");
   const inviteLink = document.getElementById("inviteLink");
   const inviteMessage = document.getElementById("inviteMessage");
   const whatsappShare = document.getElementById("whatsappShare");
   const previewLink = document.getElementById("previewLink");
-
-  function getMode() {
-    if (isBrideSide) return "simple";
-    const checked = form.querySelector('input[name="guestMode"]:checked');
-    return checked ? checked.value : "family";
-  }
-
-  function syncCountVisibility() {
-    if (!countField || !guestCount) return;
-    const limited = getMode() === "limited";
-    countField.hidden = !limited;
-    guestCount.required = limited;
-    if (!limited) guestCount.value = "";
-  }
-
-  form.querySelectorAll('input[name="guestMode"]').forEach((radio) => {
-    radio.addEventListener("change", syncCountVisibility);
-  });
-  syncCountVisibility();
 
   function cleanName(raw) {
     return String(raw || "")
@@ -53,52 +32,22 @@
       .slice(0, 60);
   }
 
-  function buildInviteUrl(name, mode, count) {
+  function buildInviteUrl(name) {
     const params = new URLSearchParams();
     params.set("to", name);
-
-    if (isBrideSide) {
-      params.set("side", "bride");
-      return `${INVITE_BASE}/?${params.toString()}`;
-    }
-
-    if (mode === "family") {
-      params.set("guests", "family");
-    } else {
-      params.set("guests", String(count));
-    }
+    if (isBrideSide) params.set("side", "bride");
     return `${INVITE_BASE}/?${params.toString()}`;
   }
 
-  function guestPhrase(mode, count) {
-    if (mode === "simple") return "you";
-    if (mode === "family") return "you and your family";
-    const n = Number(count);
-    if (n === 1) return "you";
-    return `you and your guests (${n} persons)`;
-  }
-
-  function guestLine(mode, count) {
-    if (mode === "simple") return "You are invited.";
-    if (mode === "family") {
-      return "This invitation is for you and your entire family.";
-    }
-    const n = Number(count);
-    if (n === 1) return "This invitation is for 1 guest.";
-    return `This invitation is for ${n} guests.`;
-  }
-
-  function buildMessage(name, mode, count, url) {
-    const who = guestPhrase(mode, count);
-
+  function buildMessage(name, url) {
     return [
       "Assalamu Alaikum 🤍",
       "",
       `Dear ${name},`,
       "",
-      `With the blessings of Allah, we joyfully invite ${who} to celebrate the Walima of ${coupleLabel}.`,
+      `With the blessings of Allah, we joyfully invite you to celebrate the Walima of ${coupleLabel}.`,
       "",
-      guestLine(mode, count),
+      "You are invited.",
       "",
       "Your presence and duas would make our celebration truly special.",
       "",
@@ -117,21 +66,13 @@
     e.preventDefault();
 
     const name = cleanName(guestName.value);
-    const mode = getMode();
-    const count = guestCount ? Number(guestCount.value) : 0;
-
     if (!name) {
       guestName.focus();
       return;
     }
 
-    if (mode === "limited" && (!Number.isFinite(count) || count < 1)) {
-      guestCount.focus();
-      return;
-    }
-
-    const url = buildInviteUrl(name, mode, count);
-    const message = buildMessage(name, mode, count, url);
+    const url = buildInviteUrl(name);
+    const message = buildMessage(name, url);
 
     inviteLink.value = url;
     inviteMessage.value = message;
