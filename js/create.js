@@ -13,6 +13,7 @@
   const isBrideSide = side === "bride";
 
   const coupleLabel = isBrideSide ? "Juveria & Shayan" : "Shayan & Juveria";
+  const ceremonyLabel = isBrideSide ? "Wedding" : "Walima";
   const signedBy = isBrideSide
     ? "Sameera Mohd Zubair Shaikh"
     : "Iftekhar & Shahida";
@@ -45,7 +46,7 @@
       "",
       `Dear ${name},`,
       "",
-      `With the blessings of Allah, we joyfully invite you to celebrate the Walima of ${coupleLabel}.`,
+      `With the blessings of Allah, we joyfully invite you to celebrate the ${ceremonyLabel} of ${coupleLabel}.`,
       "",
       "You are invited.",
       "",
