@@ -132,6 +132,7 @@ const weddingConfig = {
   const coupleLabel = isBrideSide
     ? `${weddingConfig.bride} & ${weddingConfig.groom}`
     : `${weddingConfig.groom} & ${weddingConfig.bride}`;
+  const ceremonyLabel = isBrideSide ? "Wedding" : "Walima";
 
   function applyBrideSideCard() {
     if (!isBrideSide) return;
@@ -190,11 +191,29 @@ const weddingConfig = {
               ? inviteGuest.name
               : `${inviteGuest.name} and guests`;
       welcome.textContent =
-        `Dear ${who}, we are honored to welcome you to the Walima of ` +
+        `Dear ${who}, we are honored to welcome you to the ${ceremonyLabel} of ` +
         `${coupleLabel}. ` +
         `As they begin their journey in faith and love, thank you for being ` +
         `part of this blessed occasion.`;
     }
+  }
+
+  // Bride-side wording: show "Wedding" anywhere the card says "Walima"
+  function applyBrideCeremonyWording() {
+    if (!isBrideSide) return;
+
+    document.title = document.title.replace(/Walima/gi, "Wedding");
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+      if (!node.nodeValue || !/walima/i.test(node.nodeValue)) return;
+      node.nodeValue = node.nodeValue
+        .replace(/WALIMA/g, "WEDDING")
+        .replace(/Walima/g, "Wedding")
+        .replace(/walima/g, "wedding");
+    });
   }
 
   applyBrideSideCard();
@@ -367,7 +386,7 @@ const weddingConfig = {
   // Keep personalized welcome if this link was generated for a guest
   if (!inviteGuest) {
     $("#welcomeText").textContent = isBrideSide
-      ? `We are honored to welcome you to the Walima of ${coupleLabel}. ` +
+      ? `We are honored to welcome you to the ${ceremonyLabel} of ${coupleLabel}. ` +
         `As they begin their journey in faith and love, thank you for being ` +
         `part of this blessed occasion.`
       : weddingConfig.welcomeMessage;
@@ -705,7 +724,7 @@ const weddingConfig = {
   $("#addToCalendar").addEventListener("click", () => {
     const start = new Date(weddingConfig.weddingDate);
     if (Number.isNaN(start.getTime())) {
-      alert("The Walima date has not been set yet.");
+      alert(`The ${ceremonyLabel} date has not been set yet.`);
       return;
     }
     const end = new Date(start.getTime() + weddingConfig.venue.eventDurationHours * 3600000);
@@ -716,10 +735,10 @@ const weddingConfig = {
 
     const params = new URLSearchParams({
       action: "TEMPLATE",
-      text: `Walima of ${coupleLabel}`,
+      text: `${ceremonyLabel} of ${coupleLabel}`,
       dates: `${fmt(start)}/${fmt(end)}`,
       details:
-        "You are warmly invited to celebrate the Walima of " +
+        `You are warmly invited to celebrate the ${ceremonyLabel} of ` +
         `${coupleLabel}.`,
       location: `${weddingConfig.venue.name}, ${weddingConfig.venue.address}`,
     });
@@ -825,4 +844,7 @@ const weddingConfig = {
   );
 
   navSections.forEach((sec) => navObserver.observe(sec));
+
+  // Run after dynamic content (program list, etc.) is in the DOM
+  applyBrideCeremonyWording();
 })();
