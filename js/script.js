@@ -198,9 +198,13 @@ const weddingConfig = {
     }
   }
 
-  // Bride-side wording: show "Wedding" anywhere the card says "Walima"
+  // Bride-side wording: show "Wedding" anywhere the card says "Walima",
+  // and hide the Blessing of Walima section entirely.
   function applyBrideCeremonyWording() {
     if (!isBrideSide) return;
+
+    const blessing = document.getElementById("blessing");
+    if (blessing) blessing.remove();
 
     document.title = document.title.replace(/Walima/gi, "Wedding");
 
